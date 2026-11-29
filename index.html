@@ -927,6 +927,20 @@
          <div class="result-row mt-3"><span>Total refunds</span><strong id="detail-refunded">₱0.00</strong></div>
          <div class="result-row"><span>Net amount received</span><strong id="detail-net-received">₱0.00</strong></div>
          <div id="refund-history" class="text-sm muted mt-3">No refunds recorded.</div>
+         <div id="record-refund-section" class="mt-4" hidden>
+          <button id="show-record-refund" type="button" class="secondary">Record refund</button>
+          <form id="record-refund-form" class="panel p-4 mt-3" hidden>
+           <h3 class="font-bold mb-3">Record another refund</h3>
+           <p id="refund-remaining" class="muted text-sm mb-3"></p>
+           <div class="grid sm:grid-cols-2 gap-3">
+            <div><label class="field-label" for="record-refund-amount">Refund amount (₱)</label><input id="record-refund-amount" class="field" type="number" min="0.01" step="0.01" inputmode="decimal" required></div>
+            <div><label class="field-label" for="record-refund-method">Refund method</label><select id="record-refund-method" class="field"><option>Cash</option><option>GCash</option><option>Bank Transfer</option><option>Other</option></select></div>
+            <div class="sm:col-span-2"><label class="field-label" for="record-refund-reason">Refund notes (optional)</label><input id="record-refund-reason" class="field" maxlength="250" placeholder="Reason or reference"></div>
+           </div>
+           <p id="record-refund-error" class="error text-sm mt-2" role="alert" hidden></p>
+           <div class="flex gap-2 mt-3"><button id="save-record-refund" class="primary" type="submit">Save refund</button><button id="cancel-record-refund" class="secondary" type="button">Cancel</button></div>
+          </form>
+         </div>
          <p id="detail-instructions" class="text-sm mt-4"></p>
          <p id="detail-notes" class="text-sm muted mt-2"></p>
          <p id="detail-error" class="error text-sm mt-3" role="alert" hidden=""></p>
@@ -1670,6 +1684,11 @@
     $('detail-status').value=d.status;$('detail-status').disabled=d.status==='Cancelled';$('add-payment').disabled=d.status==='Cancelled'||balance(d)<=0;
     $('payment-history').innerHTML=d.payments.length?'<strong>Payment history</strong><br>'+d.payments.map(p=>`${esc(timeText(p.at))} · ${esc(p.method)} · ${esc(money(p.amount))}`).join('<br>'):'No payments recorded.';
     $('refund-history').innerHTML=d.refunds?.length?'<strong>Refund history</strong><br>'+d.refunds.map(r=>`${esc(timeText(r.at))} · ${esc(r.method)} · ${esc(money(r.amount))}${r.reason?' · '+esc(r.reason):''}`).join('<br>'):'No refunds recorded.';
+    const remainingRefund=refundableBalance(d);
+    $('record-refund-section').hidden=remainingRefund<=0;
+    $('refund-remaining').textContent=`Remaining refundable amount: ${money(remainingRefund)}`;
+    $('record-refund-form').hidden=true;$('record-refund-error').hidden=true;
+    $('record-refund-amount').value='';$('record-refund-reason').value='';
     $('cancel-order').disabled=d.status==='Cancelled';$('delete-order').disabled=false;
     $('detail-instructions').textContent=d.instructions?`Order instructions: ${d.instructions}`:'';
     $('detail-notes').textContent=(d.notes?`Internal notes: ${d.notes}`:'')+(d.cancellation?`\nCancellation: ${d.cancellation.by} initiated it · ${d.cancellation.reason} · ${timeText(d.cancellation.at)}${d.cancellation.refundChoice==='Yes'?' · Refund recorded':''}`:'');
@@ -1800,6 +1819,28 @@
     const next=structuredClone(repo),item=next.orders.find(o=>o.id===d.id),at=now();item.payments.push({id:uid(),amount,method:$('additional-method').value,at});item.updatedAt=at;
     e.currentTarget.disabled=true;
     try{if(commitRepo(next)){input.value='';notify('Payment saved and added to Transactions.')}else showError('detail-error','Could not save this payment. Amount and method have been preserved.')}finally{e.currentTarget.disabled=false;renderDetail()}
+  };
+  $('show-record-refund').onclick=()=>{$('record-refund-form').hidden=false;$('record-refund-amount').focus()};
+  $('cancel-record-refund').onclick=()=>{$('record-refund-form').hidden=true;$('record-refund-error').hidden=true};
+  $('record-refund-form').onsubmit=e=>{
+    e.preventDefault();
+    const d=selected();if(!d||repoBlocked)return;
+    const amountInput=$('record-refund-amount'),amount=Number(amountInput.value),available=refundableBalance(d);
+    const error=$('record-refund-error');
+    if(!validAmount(amountInput.value)||amount<=0){error.textContent='Enter a refund amount greater than zero.';error.hidden=false;return}
+    if(cents(amount)>cents(available)){error.textContent=`Refund cannot exceed the remaining refundable amount of ${money(available)}.`;error.hidden=false;return}
+    const next=structuredClone(repo),item=next.orders.find(o=>o.id===d.id),at=now();
+    item.refunds=Array.isArray(item.refunds)?item.refunds:[];
+    item.refunds.push({id:uid(),amount,method:$('record-refund-method').value,at,reason:$('record-refund-reason').value.trim()});
+    item.updatedAt=at;
+    const wasCancelled=item.status==='Cancelled';
+    $('save-record-refund').disabled=true;
+    try{
+      if(commitRepo(next)){
+        $('record-refund-form').hidden=true;renderDetail();
+        notify(wasCancelled?'Refund saved in the cancelled order history.':'Refund saved and added to Transactions.');
+      }else{error.textContent='Could not save the refund. The order was not changed.';error.hidden=false}
+    }finally{$('save-record-refund').disabled=false}
   };
   $('edit-order').onclick=()=>{
     const d=selected();if(!d)return;editingOrderId=d.id;$('order-form-heading').textContent='Edit order';$('save-order').textContent='Save changes';$('cancel-order-edit').textContent='Cancel';$('cancel-order-edit').hidden=false;
