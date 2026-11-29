@@ -3,7 +3,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>AA PrintSystem | Printing Shop Management</title>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&amp;family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Bebas+Neue&amp;family=DM+Sans:wght@400;500;600;700&amp;family=Fredoka:wght@600;700&amp;family=Inter:wght@400;500;600&amp;family=Nunito:wght@600;700;800&amp;family=Oswald:wght@600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
   <style>
     :root{--page:#f7f4ed;--surface:#fff;--sidebar:#e8eee3;--ink:#24352e;--muted:#586b63;--line:#e3e7de;--field:#fcfcf9;--accent:#456c5a;--accent-text:#fff;--accent-deep:#254739;--subtle:#edf2e9;--highlight:#e8eee3;--danger:#a64037;--focus:#af8b47}
     *{box-sizing:border-box}html,body{width:100%;margin:0}html:not(.authenticated) body{visibility:hidden}body{background:var(--page);color:var(--ink);font-family:"DM Sans",sans-serif}h1,h2,h3,.brand,.metric{font-family:Fraunces,serif;letter-spacing:-.035em}button{cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}[hidden]{display:none!important}
@@ -237,25 +237,25 @@
     body{
       background:var(--bg-main)!important;
       color:var(--text-primary)!important;
-      font-family:"Nunito",sans-serif!important;
+      font-family:var(--font-body,"Nunito"),sans-serif!important;
       font-weight:600;
     }
     h1,h2,.page-heading,.section-title{
       color:var(--text-primary)!important;
-      font-family:"Fredoka",sans-serif!important;
+      font-family:var(--font-heading,"Fredoka"),sans-serif!important;
       font-weight:700!important;
       line-height:1.1!important;
       letter-spacing:-.02em!important;
     }
     h3,.brand,.metric{
       color:var(--text-primary);
-      font-family:"Fredoka",sans-serif!important;
+      font-family:var(--font-heading,"Fredoka"),sans-serif!important;
       font-weight:700;
     }
     p,span,label,small,li,td,th,summary,
     input,select,textarea,button,.field,.field-label,
     .nav-button,.inventory-tab,.catalogue-tab,.module-tab{
-      font-family:"Nunito",sans-serif!important;
+      font-family:var(--font-body,"Nunito"),sans-serif!important;
       font-weight:600;
     }
 
@@ -272,11 +272,11 @@
       background:var(--bg-card)!important;
       border:1.5px solid var(--border-color)!important;
       border-radius:12px!important;
-      font-family:"Nunito",sans-serif!important;
+      font-family:var(--font-body,"Nunito"),sans-serif!important;
       font-weight:600!important;
     }
     button,.primary,.secondary,.danger,.nav-button,.workspace-signout{
-      font-family:"Nunito",sans-serif!important;
+      font-family:var(--font-body,"Nunito"),sans-serif!important;
       font-weight:800!important;
       border:1.5px solid var(--border-color)!important;
       border-radius:14px!important;
@@ -308,7 +308,7 @@
       border-radius:999px!important;
       background:var(--pill-bg)!important;
       color:var(--accent-pink)!important;
-      font-family:"Nunito",sans-serif!important;
+      font-family:var(--font-body,"Nunito"),sans-serif!important;
       font-size:11px!important;
       font-weight:800!important;
       letter-spacing:.08em!important;
@@ -1228,6 +1228,18 @@
        <h2 class="section-title">Theme gallery</h2>
        <p class="muted mt-1 mb-5">Choose a palette, then preview or apply it.</p>
        <div id="theme-gallery" class="grid sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      </section>
+      <section class="panel p-6 mb-5">
+       <h2 class="section-title mb-2">Typography</h2>
+       <p class="muted mb-4">Choose a heading and body font pairing. Your selection updates the workspace immediately when previewing and is saved when you apply the appearance.</p>
+       <label class="field-label" for="font-pairing">Font pairing</label>
+       <select id="font-pairing" class="field w-full" aria-label="Font pairing">
+        <option value="coquette">Coquette — Fredoka + Nunito</option>
+        <option value="editorial">Bold Editorial — Anton + Plus Jakarta Sans</option>
+        <option value="studio">Sharp Modern Studio — Bebas Neue + Inter</option>
+        <option value="condensed">Versatile Condensed — Oswald + DM Sans</option>
+       </select>
+       <p id="font-pairing-description" class="muted mt-3">Ultra-bold editorial headings with friendly geometric body text.</p>
       </section>
       <div class="grid lg:grid-cols-2 gap-5 mb-5">
        <section class="panel p-6">
@@ -3067,15 +3079,17 @@
 
   document.querySelectorAll('.sidebar .nav-button[data-view]').forEach(button=>{const label=button.querySelector('span')?.textContent?.trim();if(label){button.title=label;button.setAttribute('aria-label',label)}});
 
-  const themes={sage:{name:'Sage & Beige',accent:'#456c5a',page:'#f7f4ed',surface:'#ffffff',sidebar:'#e8eee3',highlight:'#e8eee3'},pink:{name:'Pink & Cream',accent:'#a74264',page:'#fcf5ef',surface:'#ffffff',sidebar:'#f8e7ea',highlight:'#f8e7ea'},blue:{name:'Blue & White',accent:'#28639b',page:'#f3f7fb',surface:'#ffffff',sidebar:'#e5eff9',highlight:'#e5eff9'},lavender:{name:'Lavender & Gray',accent:'#65508d',page:'#f5f4f8',surface:'#ffffff',sidebar:'#eae7f0',highlight:'#eae7f0'},gold:{name:'Black & Gold',accent:'#9c701f',page:'#f5f3ee',surface:'#ffffff',sidebar:'#e7e4dc',highlight:'#f2e9d5'},terracotta:{name:'Terracotta & Cream',accent:'#a44d37',page:'#fbf4eb',surface:'#ffffff',sidebar:'#f4e6dc',highlight:'#f4e6dc'},mint:{name:'Mint & White',accent:'#277866',page:'#f2faf7',surface:'#ffffff',sidebar:'#def2eb',highlight:'#def2eb'}};
-  function normalizeAppearance(a){return {theme:themes[a?.theme]?a.theme:'sage',dark:a?.dark===true,accent:typeof a?.accent==='string'&&/^#[0-9a-f]{6}$/i.test(a.accent)?a.accent:null}}
+  const themes={sage:{name:'Sage & Beige',accent:'#456c5a',page:'#f7f4ed',surface:'#ffffff',sidebar:'#e8eee3',highlight:'#e8eee3'},pink:{name:'Pink & Cream',accent:'#a74264',page:'#fcf5ef',surface:'#ffffff',sidebar:'#f8e7ea',highlight:'#f8e7ea'},blue:{name:'Blue & White',accent:'#28639b',page:'#f3f7fb',surface:'#ffffff',sidebar:'#e5eff9',highlight:'#e5eff9'},lavender:{name:'Lavender & Gray',accent:'#65508d',page:'#f5f4f8',surface:'#ffffff',sidebar:'#eae7f0',highlight:'#eae7f0'},editorial:{name:'Editorial Lavender',accent:'#6D5BD0',page:'#F5F3FF',surface:'#FFFFFF',sidebar:'#EAE6FF',highlight:'#EAE6FF',ink:'#1E1B2E',line:'#D9D3F4'},gold:{name:'Black & Gold',accent:'#9c701f',page:'#f5f3ee',surface:'#ffffff',sidebar:'#e7e4dc',highlight:'#f2e9d5'},terracotta:{name:'Terracotta & Cream',accent:'#a44d37',page:'#fbf4eb',surface:'#ffffff',sidebar:'#f4e6dc',highlight:'#f4e6dc'},mint:{name:'Mint & White',accent:'#277866',page:'#f2faf7',surface:'#ffffff',sidebar:'#def2eb',highlight:'#def2eb'}};
+  const fontPairings={coquette:{heading:'Fredoka',body:'Nunito',description:'Soft rounded headings and friendly, readable body text.',weight:700,spacing:'-.02em',lineHeight:'1.1'},editorial:{heading:'Anton',body:'Plus Jakarta Sans',description:'Ultra-bold editorial headings with friendly geometric body text.',weight:400,spacing:'0.02em',lineHeight:'0.98'},studio:{heading:'Bebas Neue',body:'Inter',description:'Tall, clean display lettering with a crisp technical UI feel.',weight:400,spacing:'0.03em',lineHeight:'1'},condensed:{heading:'Oswald',body:'DM Sans',description:'Versatile condensed headings with cohesive bold subheadings.',weight:700,spacing:'0.02em',lineHeight:'1'}};
+  function normalizeAppearance(a){return {theme:themes[a?.theme]?a.theme:'sage',dark:a?.dark===true,accent:typeof a?.accent==='string'&&/^#[0-9a-f]{6}$/i.test(a.accent)?a.accent:null,fontPairing:fontPairings[a?.fontPairing]?a.fontPairing:(a?.theme==='editorial'?'editorial':'coquette')}}
   let savedAppearance=normalizeAppearance(readLegacy('appearance',{})),pendingAppearance={...savedAppearance},previewing=false;
   function mix(a,b,w){const parse=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const x=parse(a),y=parse(b);return '#'+x.map((n,i)=>Math.round(n*(1-w)+y[i]*w).toString(16).padStart(2,'0')).join('')}
   function readable(hex){const v=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(n=>n<=.04045?n/12.92:((n+.055)/1.055)**2.4);return v[0]*.2126+v[1]*.7152+v[2]*.0722>.179?'#17241c':'#ffffff'}
-  function applyAppearance(state){const p=themes[state.theme],accent=state.accent||p.accent,dark=state.dark;const color=dark?{page:'#141b1d',surface:'#202b2c',sidebar:'#1a2425',ink:'#f1f3ef',muted:'#b4c3bf',line:'#344446',field:'#263335',accent:mix(accent,'#ffffff',.22),deep:mix(accent,'#ffffff',.58),subtle:mix(accent,'#202b2c',.72),highlight:mix(accent,'#202b2c',.83)}:{page:p.page,surface:p.surface,sidebar:p.sidebar,ink:'#24352e',muted:'#586b63',line:mix(p.sidebar,'#d2d7d1',.35),field:'#fcfcf9',accent,deep:mix(accent,'#17241c',.35),subtle:mix(accent,'#ffffff',.9),highlight:p.highlight};Object.entries({'--page':color.page,'--surface':color.surface,'--sidebar':color.sidebar,'--ink':color.ink,'--muted':color.muted,'--line':color.line,'--field':color.field,'--accent':color.accent,'--accent-text':readable(color.accent),'--accent-deep':color.deep,'--subtle':color.subtle,'--highlight':color.highlight}).forEach(([name,value])=>document.documentElement.style.setProperty(name,value));document.querySelectorAll('.field').forEach(el=>el.style.colorScheme=dark?'dark':'light')}
-  function renderAppearance(){document.querySelectorAll('.theme-card').forEach(card=>{card.classList.toggle('selected',card.dataset.theme===pendingAppearance.theme);card.querySelector('button').setAttribute('aria-pressed',String(card.dataset.theme===pendingAppearance.theme))});$('accent-picker').value=pendingAppearance.accent||themes[pendingAppearance.theme].accent;$('mode-light').setAttribute('aria-pressed',String(!pendingAppearance.dark));$('mode-dark').setAttribute('aria-pressed',String(pendingAppearance.dark));$('appearance-status').textContent=previewing?'Previewing · not saved':JSON.stringify(savedAppearance)===JSON.stringify(pendingAppearance)?'Current appearance':'Changes not saved'}
+  function applyAppearance(state){const p=themes[state.theme],accent=state.accent||p.accent,dark=state.dark;const color=dark?{page:'#141b1d',surface:'#202b2c',sidebar:'#1a2425',ink:'#f1f3ef',muted:'#b4c3bf',line:'#344446',field:'#263335',accent:mix(accent,'#ffffff',.22),deep:mix(accent,'#ffffff',.58),subtle:mix(accent,'#202b2c',.72),highlight:mix(accent,'#202b2c',.83)}:{page:p.page,surface:p.surface,sidebar:p.sidebar,ink:p.ink||'#24352e',muted:state.theme==='editorial'?'#625D7B':'#586b63',line:p.line||mix(p.sidebar,'#d2d7d1',.35),field:state.theme==='editorial'?'#FFFFFF':'#fcfcf9',accent,deep:mix(accent,'#17241c',.35),subtle:mix(accent,'#ffffff',.9),highlight:p.highlight};const pair=fontPairings[state.fontPairing];const heading=pair?.heading||'Fredoka',body=pair?.body||'Nunito';Object.entries({'--page':color.page,'--surface':color.surface,'--sidebar':color.sidebar,'--ink':color.ink,'--muted':color.muted,'--line':color.line,'--field':color.field,'--accent':color.accent,'--accent-text':readable(color.accent),'--accent-deep':color.deep,'--subtle':color.subtle,'--highlight':color.highlight,'--bg-main':color.page,'--bg-card':color.surface,'--text-primary':color.ink,'--border-color':color.line,'--pill-bg':color.subtle,'--accent-pink':color.accent,'--font-heading':'\"'+heading+'\"','--font-body':'\"'+body+'\"'}).forEach(([name,value])=>document.documentElement.style.setProperty(name,value));document.documentElement.style.setProperty('--heading-weight',String(pair?.weight||700));document.documentElement.style.setProperty('--heading-spacing',pair?.spacing||'-.02em');document.documentElement.style.setProperty('--heading-line-height',pair?.lineHeight||'1.1');document.querySelectorAll('.field').forEach(el=>el.style.colorScheme=dark?'dark':'light');document.querySelectorAll('h1,h2,h3,.page-heading,.section-title').forEach(el=>{el.style.fontFamily='var(--font-heading),sans-serif';el.style.fontWeight=String(pair?.weight||700);el.style.letterSpacing=pair?.spacing||'-.02em';el.style.lineHeight=pair?.lineHeight||'1.1';if(state.theme==='editorial'||state.fontPairing!=='coquette')el.style.textTransform='uppercase';else el.style.textTransform='none'})}
+  function renderAppearance(){$('font-pairing').value=fontPairings[pendingAppearance.fontPairing]?pendingAppearance.fontPairing:'coquette';$('font-pairing-description').textContent=fontPairings[pendingAppearance.fontPairing]?.description||'Soft rounded typography from your Coquette theme.';document.querySelectorAll('.theme-card').forEach(card=>{card.classList.toggle('selected',card.dataset.theme===pendingAppearance.theme);card.querySelector('button').setAttribute('aria-pressed',String(card.dataset.theme===pendingAppearance.theme))});$('accent-picker').value=pendingAppearance.accent||themes[pendingAppearance.theme].accent;$('mode-light').setAttribute('aria-pressed',String(!pendingAppearance.dark));$('mode-dark').setAttribute('aria-pressed',String(pendingAppearance.dark));$('appearance-status').textContent=previewing?'Previewing · not saved':JSON.stringify(savedAppearance)===JSON.stringify(pendingAppearance)?'Current appearance':'Changes not saved'}
   Object.entries(themes).forEach(([key,p])=>{const card=document.createElement('article');card.className='theme-card';card.dataset.theme=key;card.innerHTML=`<h3 class="font-bold mb-4"></h3><div class="flex gap-2 mb-4"><span class="w-7 h-7 rounded-full" style="background:${p.accent}"></span><span class="w-7 h-7 rounded-full" style="background:${p.sidebar}"></span><span class="w-7 h-7 rounded-full border" style="background:${p.page}"></span></div><button type="button" class="secondary w-full" aria-pressed="false">Select Theme</button>`;card.querySelector('h3').textContent=p.name;$('theme-gallery').appendChild(card)});
-  $('theme-gallery').onclick=e=>{const b=e.target.closest('button');if(!b)return;pendingAppearance={...pendingAppearance,theme:b.closest('.theme-card').dataset.theme,accent:null};previewing=true;applyAppearance(pendingAppearance);renderAppearance()};
+  $('theme-gallery').onclick=e=>{const b=e.target.closest('button');if(!b)return;const theme=b.closest('.theme-card').dataset.theme;pendingAppearance={...pendingAppearance,theme,accent:null,fontPairing:theme==='editorial'?'editorial':(pendingAppearance.fontPairing==='coquette'?'editorial':pendingAppearance.fontPairing)};previewing=true;applyAppearance(pendingAppearance);renderAppearance()};
+  $('font-pairing').onchange=e=>{pendingAppearance.fontPairing=e.target.value;previewing=true;applyAppearance(pendingAppearance);renderAppearance()};
   $('accent-picker').oninput=e=>{pendingAppearance.accent=e.target.value;if(previewing)applyAppearance(pendingAppearance);renderAppearance()};
   $('reset-accent').onclick=()=>{pendingAppearance.accent=null;if(previewing)applyAppearance(pendingAppearance);renderAppearance()};
   function mode(dark){pendingAppearance.dark=dark;previewing=true;applyAppearance(pendingAppearance);renderAppearance()}
@@ -3083,7 +3097,7 @@
   $('preview-theme').onclick=()=>{previewing=true;applyAppearance(pendingAppearance);renderAppearance()};
   $('apply-theme').onclick=()=>{if(saveLegacy('appearance',pendingAppearance)){savedAppearance={...pendingAppearance};previewing=false;applyAppearance(savedAppearance);renderAppearance();notify('Theme applied.')}};
   $('cancel-theme').onclick=()=>{pendingAppearance={...savedAppearance};previewing=false;applyAppearance(savedAppearance);renderAppearance();notify('Preview canceled.')};
-  $('reset-theme').onclick=()=>{const next={theme:'sage',dark:false,accent:null};if(saveLegacy('appearance',next)){savedAppearance={...next};pendingAppearance={...next};previewing=false;applyAppearance(next);renderAppearance();notify('Default theme restored.')}};
+  $('reset-theme').onclick=()=>{const next={theme:'sage',dark:false,accent:null,fontPairing:'coquette'};if(saveLegacy('appearance',next)){savedAppearance={...next};pendingAppearance={...next};previewing=false;applyAppearance(next);renderAppearance();notify('Default theme restored.')}};
 
   statuses.forEach(s=>{$('order-filter').add(new Option(s,s));$('detail-status').add(new Option(s,s))});
   $('logout-button').onclick = async () => {
